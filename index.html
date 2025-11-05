@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rock Paper Scissors</title>
+  <style>
+    /* ---------- RESET ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(270deg, #ff7eb3, #65d6ce, #fbd786, #f7797d);
+      background-size: 800% 800%;
+      animation: bg-animation 20s ease infinite;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    @keyframes bg-animation {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* ---------- GLOBAL ---------- */
+    .screen {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      min-height: 100vh;
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    h1, h2 {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .btn-primary, .btn-ghost {
+      border: none;
+      padding: 0.8rem 1.5rem;
+      font-size: 1.1rem;
+      cursor: pointer;
+      border-radius: 12px;
+      margin: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: #ff4081;
+      color: white;
+      box-shadow: 0 4px 15px rgba(255,64,129,0.6);
+    }
+    .btn-primary:hover {
+      background: #ff1e63;
+      transform: scale(1.05);
+    }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.2);
+      color: #333;
+      border: 1px solid #ccc;
+    }
+    .btn-ghost:hover {
+      background: rgba(255,255,255,0.4);
+      transform: scale(1.05);
+    }
+
+    /* ---------- START SCREEN ---------- */
+    .start-card {
+      background: white;
+      padding: 2rem;
+      border-radius: 20px;
+      text-align: center;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      animation: fadeIn 1s ease forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .game-title {
+      font-size: 2.2rem;
+      color: #ff4081;
+    }
+
+    .lead {
+      margin: 1rem 0;
+      font-size: 1rem;
+      color: #555;
+    }
+
+    /* ---------- GAME SCREEN ---------- */
+    #game-screen {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .game-container {
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(6px);
+      border-radius: 20px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 700px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .scoreboard {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      margin-bottom: 1rem;
+    }
+
+    .player-card {
+      background: rgba(255,255,255,0.9);
+      padding: 1rem;
+      border-radius: 15px;
+      width: 45%;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    .player-card .avatar {
+      font-size: 2rem;
+    }
+
+    .score {
+      font-size: 1.8rem;
+      font-weight: bold;
+      margin: 0.5rem 0;
+    }
+
+    .bar-wrap {
+      background: #ddd;
+      height: 10px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .bar {
+      background: linear-gradient(90deg, #65d6ce, #ff4081);
+      height: 100%;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    .round-info {
+      text-align: center;
+      margin: 1rem 0;
+    }
+
+    .round-counter {
+      font-size: 1.3rem;
+      font-weight: bold;
+    }
+
+    .choices {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .choice-btn {
+      background: white;
+      border: 2px solid #ff4081;
+      border-radius: 15px;
+      padding: 1rem;
+      width: 120px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 1.1rem;
+    }
+    .choice-btn:hover {
+      background: #ff4081;
+      color: white;
+      transform: translateY(-5px);
+    }
+
+    .results {
+      text-align: center;
+      margin-top: 1rem;
+    }
+
+    .round-result {
+      font-size: 1.4rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+    }
+    .moves {
+      font-size: 1rem;
+      color: #333;
+    }
+
+    .game-controls {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 2rem;
+      width: 100%;
+    }
+
+    /* ---------- GAME OVER SCREEN ---------- */
+    .gameover-card {
+      background: white;
+      padding: 2rem;
+      border-radius: 20px;
+      text-align: center;
+      max-width: 400px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      animation: bounceIn 1s ease forwards;
+    }
+
+    @keyframes bounceIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      60% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    .result-emoji {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .gameover-actions {
+      margin-top: 1rem;
+    }
+
+    /* ---------- CONFETTI LAYER ---------- */
+    #confetti-layer {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+  <!-- START SCREEN -->
+  <section id="start-screen" class="screen">
+    <div class="start-card">
+      <h1 class="game-title">✊✋✌️ Rock Paper Scissors</h1>
+      <p class="lead">Choose a "best of" format and start the battle!</p>
+
+      <div class="best-of">
+        <label for="rounds">Best of:</label>
+        <select id="rounds">
+          <option value="1">1</option>
+          <option value="3" selected>3</option>
+          <option value="5">5</option>
+          <option value="7">7</option>
+          <option value="9">9</option>
+        </select>
+      </div>
+
+      <button id="start-btn" class="btn-primary">Start Game</button>
+      <button id="sfx-toggle" class="btn-ghost">🔊 Toggle SFX</button>
+    </div>
+  </section>
+
+  <!-- GAME SCREEN -->
+  <section id="game-screen" class="screen" hidden>
+    <div class="game-container">
+      <div class="scoreboard">
+        <div class="player-card">
+          <div class="avatar">😊</div>
+          <h2>You</h2>
+          <div class="score" id="player-score">0</div>
+          <div class="bar-wrap"><div class="bar" id="player-bar"></div></div>
+        </div>
+
+        <div class="player-card">
+          <div class="avatar">🤖</div>
+          <h2>Computer</h2>
+          <div class="score" id="computer-score">0</div>
+          <div class="bar-wrap"><div class="bar" id="computer-bar"></div></div>
+        </div>
+      </div>
+
+      <div class="round-info">
+        <div class="round-counter" id="round-counter">Round 1</div>
+        <p id="best-of-info">Best of 3</p>
+      </div>
+
+      <div class="choices">
+        <button class="choice-btn" data-choice="rock">✊ Rock</button>
+        <button class="choice-btn" data-choice="paper">✋ Paper</button>
+        <button class="choice-btn" data-choice="scissors">✌️ Scissors</button>
+      </div>
+
+      <div class="results">
+        <p class="round-result" id="round-result"></p>
+        <p class="moves" id="moves"></p>
+      </div>
+
+      <div class="game-controls">
+        <button id="reset-btn" class="btn-ghost">Reset</button>
+        <button id="quit-btn" class="btn-ghost">Quit to Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME OVER SCREEN -->
+  <section id="gameover-screen" class="screen" hidden>
+    <div class="gameover-card">
+      <div class="result-emoji" id="result-emoji"></div>
+      <h2 id="gameover-title"></h2>
+      <p id="final-score"></p>
+      <div class="gameover-actions">
+        <button id="play-again-btn" class="btn-primary">Play Again</button>
+        <button id="menu-btn" class="btn-ghost">Back to Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONFETTI -->
+  <canvas id="confetti-layer"></canvas>
+
+  <script>
+    const startScreen = document.getElementById("start-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const gameoverScreen = document.getElementById("gameover-screen");
+
+    const startBtn = document.getElementById("start-btn");
+    const quitBtn = document.getElementById("quit-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const playAgainBtn = document.getElementById("play-again-btn");
+    const menuBtn = document.getElementById("menu-btn");
+
+    const playerScoreEl = document.getElementById("player-score");
+    const computerScoreEl = document.getElementById("computer-score");
+    const playerBar = document.getElementById("player-bar");
+    const computerBar = document.getElementById("computer-bar");
+
+    const roundCounter = document.getElementById("round-counter");
+    const bestOfInfo = document.getElementById("best-of-info");
+    const roundResult = document.getElementById("round-result");
+    const movesEl = document.getElementById("moves");
+
+    const resultEmoji = document.getElementById("result-emoji");
+    const gameoverTitle = document.getElementById("gameover-title");
+    const finalScore = document.getElementById("final-score");
+
+    const choiceBtns = document.querySelectorAll(".choice-btn");
+
+    let bestOf = 3;
+    let currentRound = 1;
+    let playerScore = 0;
+    let computerScore = 0;
+
+    // Start Game
+    startBtn.addEventListener("click", () => {
+      bestOf = parseInt(document.getElementById("rounds").value);
+      resetGame();
+      switchScreen(startScreen, gameScreen);
+    });
+
+    // Quit to Menu
+    quitBtn.addEventListener("click", () => {
+      switchScreen(gameScreen, startScreen);
+    });
+
+    // Reset
+    resetBtn.addEventListener("click", resetGame);
+
+    // Play Again
+    playAgainBtn.addEventListener("click", () => {
+      resetGame();
+      switchScreen(gameoverScreen, gameScreen);
+    });
+
+    // Menu
+    menuBtn.addEventListener("click", () => {
+      switchScreen(gameoverScreen, startScreen);
+    });
+
+    // Choice Buttons
+    choiceBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        playRound(btn.dataset.choice);
+      });
+    });
+
+    function switchScreen(hide, show) {
+      hide.hidden = true;
+      show.hidden = false;
+    }
+
+    function resetGame() {
+      playerScore = 0;
+      computerScore = 0;
+      currentRound = 1;
+      updateUI();
+    }
+
+    function playRound(playerChoice) {
+      const choices = ["rock", "paper", "scissors"];
+      const computerChoice = choices[Math.floor(Math.random() * choices.length)];
+
+      let result = "";
+      if (playerChoice === computerChoice) {
+        result = "It's a draw!";
+      } else if (
+        (playerChoice === "rock" && computerChoice === "scissors") ||
+        (playerChoice === "paper" && computerChoice === "rock") ||
+        (playerChoice === "scissors" && computerChoice === "paper")
+      ) {
+        result = "You win this round!";
+        playerScore++;
+      } else {
+        result = "Computer wins this round!";
+        computerScore++;
+      }
+
+      roundResult.textContent = result;
+      movesEl.textContent = `You: ${playerChoice} • Computer: ${computerChoice}`;
+
+      currentRound++;
+      updateUI();
+
+      if (playerScore > bestOf / 2 || computerScore > bestOf / 2) {
+        endGame();
+      }
+    }
+
+    function updateUI() {
+      playerScoreEl.textContent = playerScore;
+      computerScoreEl.textContent = computerScore;
+      playerBar.style.width = `${(playerScore / (bestOf / 2 + 1)) * 100}%`;
+      computerBar.style.width = `${(computerScore / (bestOf / 2 + 1)) * 100}%`;
+      roundCounter.textContent = `Round ${currentRound}`;
+      bestOfInfo.textContent = `Best of ${bestOf}`;
+    }
+
+    function endGame() {
+      switchScreen(gameScreen, gameoverScreen);
+      if (playerScore > computerScore) {
+        resultEmoji.textContent = "🏆";
+        gameoverTitle.textContent = "You Won!";
+      } else {
+        resultEmoji.textContent = "💻";
+        gameoverTitle.textContent = "Computer Wins!";
+      }
+      finalScore.textContent = `Final Score: You ${playerScore} - ${computerScore} Computer`;
+    }
+  </script>
+</body>
+</html>
